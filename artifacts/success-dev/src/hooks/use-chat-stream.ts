@@ -25,9 +25,17 @@ export function useChatStream(conversationId?: number) {
   const queryClient = useQueryClient();
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  // sendMessage accepts an explicit targetConvId so new-conversation sends
+  // don't rely on a stale React state closure (the common new-chat bug).
   const sendMessage = useCallback(
-    async (content: string, model?: string, attachment?: AttachedFile) => {
-      if (!conversationId) return;
+    async (
+      content: string,
+      model?: string,
+      attachment?: AttachedFile,
+      targetConvId?: number,
+    ) => {
+      const convId = targetConvId ?? conversationId;
+      if (!convId) return;
 
       const newMessage: Message = {
         id: `temp-${Date.now()}`,
@@ -42,7 +50,12 @@ export function useChatStream(conversationId?: number) {
       setMessages((prev) => [
         ...prev,
         newMessage,
-        { id: assistantMessageId, role: "assistant", content: "", createdAt: new Date().toISOString() },
+        {
+          id: assistantMessageId,
+          role: "assistant",
+          content: "",
+          createdAt: new Date().toISOString(),
+        },
       ]);
 
       setIsStreaming(true);
@@ -56,7 +69,7 @@ export function useChatStream(conversationId?: number) {
           body.attachmentType = attachment.type;
         }
 
-        const response = await fetch(`/api/conversations/${conversationId}/messages`, {
+        const response = await fetch(`/api/conversations/${convId}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -99,7 +112,11 @@ export function useChatStream(conversationId?: number) {
                     setMessages((prev) =>
                       prev.map((msg) =>
                         msg.id === assistantMessageId
-                          ? { ...msg, content: msg.content + parsed.content, searching: false }
+                          ? {
+                              ...msg,
+                              content: msg.content + parsed.content,
+                              searching: false,
+                            }
                           : msg
                       )
                     );
@@ -120,7 +137,7 @@ export function useChatStream(conversationId?: number) {
         setIsStreaming(false);
         setIsSearching(false);
         abortControllerRef.current = null;
-        queryClient.invalidateQueries({ queryKey: getGetConversationQueryKey(conversationId) });
+        queryClient.invalidateQueries({ queryKey: getGetConversationQueryKey(convId) });
         queryClient.invalidateQueries({ queryKey: getListConversationsQueryKey() });
       }
     },

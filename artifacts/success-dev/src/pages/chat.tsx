@@ -37,7 +37,9 @@ import {
   Globe,
   Smartphone,
   ArrowDown,
+  TrendingUp,
 } from "lucide-react";
+import { WaterBackground } from "@/components/WaterBackground";
 import { useToast } from "@/hooks/use-toast";
 
 type Message = {
@@ -212,7 +214,8 @@ export default function ChatPage() {
       });
     }
 
-    if (convId) await sendMessage(finalContent, selectedModel, fileToSend ?? undefined);
+    // Pass convId explicitly so sendMessage doesn't rely on stale state closure
+    if (convId) await sendMessage(finalContent, selectedModel, fileToSend ?? undefined, convId);
   }, [inputValue, attachedFile, isStreaming, activeConvId, selectedModel, createConversation, queryClient, sendMessage, toast]);
 
   const handleSend = useCallback(() => doSend(inputValue), [doSend, inputValue]);
@@ -233,11 +236,13 @@ export default function ChatPage() {
   const hasChat = messages.length > 0;
 
   return (
-    <div className="flex h-screen w-full overflow-hidden" style={{ background: C.bg, color: C.text }}>
+    <div className="flex h-screen w-full overflow-hidden relative" style={{ background: C.bg, color: C.text }}>
+      <WaterBackground />
+
       {/* ── Sidebar ── */}
       <aside
-        className="flex-shrink-0 flex flex-col transition-all duration-200 overflow-hidden"
-        style={{ width: sidebarOpen ? 260 : 0, background: C.sidebar, borderRight: sidebarOpen ? `1px solid ${C.border}` : "none" }}
+        className="flex-shrink-0 flex flex-col transition-all duration-200 overflow-hidden relative z-10"
+        style={{ width: sidebarOpen ? 260 : 0, background: "rgba(3,11,20,0.82)", backdropFilter: "blur(20px)", borderRight: sidebarOpen ? `1px solid ${C.border}` : "none" }}
       >
         <div className="flex flex-col h-full" style={{ width: 260, minWidth: 260 }}>
           {/* Sidebar header */}
@@ -318,9 +323,9 @@ export default function ChatPage() {
       </aside>
 
       {/* ── Main ── */}
-      <main className="flex-1 flex flex-col overflow-hidden relative">
+      <main className="flex-1 flex flex-col overflow-hidden relative z-10">
         {/* Top bar */}
-        <div className="flex items-center px-4 pt-3 pb-1 gap-3 flex-shrink-0" style={{ borderBottom: `1px solid ${C.border}`, background: `${C.bg}cc`, backdropFilter: "blur(12px)" }}>
+        <div className="flex items-center px-4 pt-3 pb-1 gap-3 flex-shrink-0" style={{ borderBottom: `1px solid ${C.border}`, background: "rgba(5,14,26,0.75)", backdropFilter: "blur(20px)" }}>
           {!sidebarOpen && (
             <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-xl hover:bg-white/5 transition-colors" style={{ color: C.muted }}>
               <PanelLeftOpen size={18} />
@@ -406,7 +411,7 @@ export default function ChatPage() {
 
         {/* Bottom input (active chat) */}
         {hasChat && (
-          <div className="flex-shrink-0 px-4 pb-4 pt-2" style={{ borderTop: `1px solid ${C.border}`, background: `${C.bg}ee` }}>
+          <div className="flex-shrink-0 px-4 pb-4 pt-2" style={{ borderTop: `1px solid ${C.border}`, background: "rgba(5,14,26,0.80)", backdropFilter: "blur(20px)" }}>
             <div className="max-w-3xl mx-auto">
               {isSearching && (
                 <div className="flex items-center gap-2 mb-2 text-xs px-1" style={{ color: C.accent }}>
@@ -524,7 +529,7 @@ function ChatInput({
 }) {
   const canSend = isStreaming || !!inputValue.trim() || !!attachedFile;
   return (
-    <div className="w-full rounded-3xl px-3 py-3 transition-all" style={{ background: C.inputBg, border: `1px solid ${C.border}`, boxShadow: `0 0 0 1px ${C.border}` }}>
+    <div className="w-full rounded-3xl px-3 py-3 transition-all" style={{ background: "rgba(7,24,40,0.85)", backdropFilter: "blur(20px)", border: `1px solid ${C.border}`, boxShadow: `0 0 0 1px ${C.border}` }}>
       {attachedFile && (
         <div className="flex items-center gap-2 mb-2 px-1">
           {attachedFile.type.startsWith("image/") ? (
@@ -585,11 +590,11 @@ function WelcomeScreen({ modelName, onPrompt, inputValue, onInputChange, onSend,
   onRemoveAttach: () => void;
 }) {
   const suggestions = [
+    { icon: <TrendingUp size={16} />, text: "Give me a trading signal", sub: "Entry, SL, TP1/TP2/TP3 with R:R — any asset/timeframe" },
+    { icon: <Sparkles size={16} />, text: "Aviator strategy & timing", sub: "Crash game strategy, cashout timing, bankroll management" },
     { icon: <Code2 size={16} />, text: "Build a full-stack web app", sub: "React + Express + PostgreSQL, full source + ZIP" },
     { icon: <Smartphone size={16} />, text: "Generate an Android APK project", sub: "Kotlin + Gradle + all source files, ready to build" },
-    { icon: <Sparkles size={16} />, text: "Clone any website", sub: "Pixel-perfect HTML/CSS/JS replica" },
-    { icon: <Globe size={16} />, text: "Search the web & research", sub: "Real-time answers with sources" },
-    { icon: <Lightbulb size={16} />, text: "Solve any problem", sub: "No limitations — GHOST DEV finds a way" },
+    { icon: <Globe size={16} />, text: "Casino strategy (any game)", sub: "Blackjack, roulette, poker, baccarat — best play" },
     { icon: <FileText size={16} />, text: "Generate & ZIP project files", sub: "Download complete project instantly" },
   ];
 

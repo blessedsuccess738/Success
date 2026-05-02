@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@workspace/replit-auth-web";
+import { WaterBackground } from "@/components/WaterBackground";
 import NotFound from "@/pages/not-found";
 import ChatPage from "@/pages/chat";
 import AdminPage from "@/pages/admin";
@@ -30,8 +31,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center" style={{ background: C.bg }}>
-        <div className="flex flex-col items-center gap-4">
+      <div className="flex h-screen w-full items-center justify-center relative overflow-hidden" style={{ background: C.bg }}>
+        <WaterBackground />
+        <div className="relative z-10 flex flex-col items-center gap-4">
           <div className="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: `${C.accent} transparent transparent transparent` }} />
           <p className="text-sm" style={{ color: C.muted }}>Loading…</p>
         </div>
@@ -41,10 +43,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex h-screen w-full items-center justify-center" style={{ background: C.bg }}>
-        {/* Ambient glow */}
-        <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse 60% 50% at 50% 40%, ${C.accentGlow}, transparent)` }} />
-        <div className="relative flex flex-col items-center gap-6 px-6 text-center max-w-sm w-full">
+      <div className="flex h-screen w-full items-center justify-center relative overflow-hidden" style={{ background: C.bg }}>
+        <WaterBackground />
+        <div className="relative z-10 flex flex-col items-center gap-6 px-6 text-center max-w-sm w-full">
           <div
             className="w-20 h-20 rounded-3xl flex items-center justify-center text-4xl shadow-2xl"
             style={{ background: `linear-gradient(135deg, ${C.accentDark}, #023e8a)`, boxShadow: `0 0 40px ${C.accentGlow}` }}
