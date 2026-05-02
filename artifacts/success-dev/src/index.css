@@ -66,84 +66,82 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Base Light Mode - We'll use dark as default but need valid light mode */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 0 0% 3.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 3.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 3.9%;
-  --primary: 0 0% 9%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 96.1%;
-  --secondary-foreground: 0 0% 9%;
-  --muted: 0 0% 96.1%;
-  --muted-foreground: 0 0% 45.1%;
-  --accent: 0 0% 96.1%;
-  --accent-foreground: 0 0% 9%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 89.8%;
-  --input: 0 0% 89.8%;
-  --ring: 0 0% 3.9%;
-  --radius: 0.5rem;
+  --background: 0 0% 13%; /* #212121 */
+  --foreground: 0 0% 93%; /* #ececec */
+  --card: 0 0% 18%; /* #2f2f2f */
+  --card-foreground: 0 0% 93%;
+  --popover: 0 0% 18%;
+  --popover-foreground: 0 0% 93%;
+  --primary: 162 88% 36%; /* #10a37f */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 18%;
+  --secondary-foreground: 0 0% 93%;
+  --muted: 0 0% 18%;
+  --muted-foreground: 0 0% 55%; /* #8e8ea0 */
+  --accent: 162 88% 36%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 25%; /* #3f3f3f */
+  --input: 0 0% 18%;
+  --ring: 162 88% 36%;
+  --radius: 0.75rem;
 
-  --chart-1: 12 76% 61%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
-  --chart-4: 43 74% 66%;
-  --chart-5: 27 87% 67%;
-
-  --sidebar: 0 0% 98%;
-  --sidebar-foreground: 240 5.3% 26.1%;
-  --sidebar-border: 240 5.9% 90%;
-  --sidebar-primary: 240 5.9% 10%;
-  --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 240 4.8% 95.9%;
-  --sidebar-accent-foreground: 240 5.9% 10%;
-  --sidebar-ring: 240 100% 50%;
-  
-  --app-font-sans: "Geist", "Inter", sans-serif;
-  --app-font-mono: "Geist Mono", "Menlo", monospace;
-}
-
-/* Dark Mode - GHOST PROTOCOL THEME (Deep Dark + Neon Green/Cyan) */
-.dark {
-  --background: 240 10% 4%;
-  --foreground: 0 0% 98%;
-  --card: 240 10% 6%;
-  --card-foreground: 0 0% 98%;
-  --popover: 240 10% 6%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 160 84% 39%; /* SUCCESS DEV Teal */
-  --primary-foreground: 240 10% 4%;
-  --secondary: 240 10% 12%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 240 10% 12%;
-  --muted-foreground: 240 5% 65%;
-  --accent: 160 84% 39%; /* Subtle Teal accent */
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 10% 15%;
-  --input: 240 10% 15%;
-  --ring: 160 84% 39%;
-
-  --chart-1: 160 84% 39%; /* SUCCESS DEV Teal */
+  --chart-1: 162 88% 36%;
   --chart-2: 240 10% 50%;
-  --chart-3: 0 0% 98%;
+  --chart-3: 0 0% 93%;
   --chart-4: 240 10% 25%;
   --chart-5: 240 10% 15%;
 
-  --sidebar: 240 10% 6%;
-  --sidebar-foreground: 240 5% 85%;
-  --sidebar-border: 240 10% 15%;
-  --sidebar-primary: 160 84% 39%;
+  --sidebar: 0 0% 9%; /* #171717 */
+  --sidebar-foreground: 0 0% 93%;
+  --sidebar-border: 0 0% 18%;
+  --sidebar-primary: 162 88% 36%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 10% 12%;
-  --sidebar-accent-foreground: 0 0% 98%;
-  --sidebar-ring: 160 84% 39%;
+  --sidebar-accent: 0 0% 16%;
+  --sidebar-accent-foreground: 0 0% 93%;
+  --sidebar-ring: 162 88% 36%;
+
+  --app-font-sans: "Söhne", "ui-sans-serif", "system-ui", "-apple-system", sans-serif;
+  --app-font-mono: "Söhne Mono", "ui-monospace", "SFMono-Regular", "Menlo", monospace;
+}
+
+.dark {
+  --background: 0 0% 13%;
+  --foreground: 0 0% 93%;
+  --card: 0 0% 18%;
+  --card-foreground: 0 0% 93%;
+  --popover: 0 0% 18%;
+  --popover-foreground: 0 0% 93%;
+  --primary: 162 88% 36%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 18%;
+  --secondary-foreground: 0 0% 93%;
+  --muted: 0 0% 18%;
+  --muted-foreground: 0 0% 55%;
+  --accent: 162 88% 36%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 25%;
+  --input: 0 0% 18%;
+  --ring: 162 88% 36%;
+
+  --chart-1: 162 88% 36%;
+  --chart-2: 240 10% 50%;
+  --chart-3: 0 0% 93%;
+  --chart-4: 240 10% 25%;
+  --chart-5: 240 10% 15%;
+
+  --sidebar: 0 0% 9%;
+  --sidebar-foreground: 0 0% 93%;
+  --sidebar-border: 0 0% 18%;
+  --sidebar-primary: 162 88% 36%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 0 0% 16%;
+  --sidebar-accent-foreground: 0 0% 93%;
+  --sidebar-ring: 162 88% 36%;
 }
 
 @layer base {
@@ -151,32 +149,30 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    background: #212121;
+    color: #ececec;
+    font-family: var(--app-font-sans);
+    -webkit-font-smoothing: antialiased;
   }
 }
 
-/* Custom Markdown Styles */
-.prose {
-  @apply text-foreground;
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
 }
-.prose p {
-  @apply leading-7 mb-4;
+::-webkit-scrollbar-track {
+  background: transparent;
 }
-.prose pre {
-  @apply bg-secondary text-secondary-foreground p-4 rounded-md overflow-x-auto text-sm my-4;
+::-webkit-scrollbar-thumb {
+  background: #3f3f3f;
+  border-radius: 3px;
 }
-.prose code {
-  @apply bg-secondary text-secondary-foreground px-1 py-0.5 rounded-sm text-sm font-mono;
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
 }
-.prose pre code {
-  @apply bg-transparent p-0;
-}
-.prose h1, .prose h2, .prose h3, .prose h4 {
-  @apply font-bold mt-6 mb-4;
-}
-.prose ul {
-  @apply list-disc pl-6 mb-4;
-}
-.prose ol {
-  @apply list-decimal pl-6 mb-4;
+
+/* Admin panel uses dark theme tokens */
+.admin-root {
+  background: #171717;
+  color: #ececec;
 }
