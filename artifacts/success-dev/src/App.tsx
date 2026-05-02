@@ -10,20 +10,30 @@ import AdminApiKeysPage from "@/pages/admin-api-keys";
 import AdminStatsPage from "@/pages/admin-stats";
 
 const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { retry: 1, staleTime: 30000 },
-  },
+  defaultOptions: { queries: { retry: 1, staleTime: 30000 } },
 });
+
+/* ── Watery colours (shared with login) ── */
+const C = {
+  bg:         "#050e1a",
+  surface:    "#0a1f35",
+  border:     "#0e3460",
+  accent:     "#00b4d8",
+  accentDark: "#0077b6",
+  accentGlow: "rgba(0,180,216,0.2)",
+  text:       "#cce8f4",
+  muted:      "#5b8fa8",
+};
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { isLoading, isAuthenticated, login } = useAuth();
 
   if (isLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center" style={{ background: "#212121" }}>
+      <div className="flex h-screen w-full items-center justify-center" style={{ background: C.bg }}>
         <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 rounded-full border-2 border-[#10a37f] border-t-transparent animate-spin" />
-          <p className="text-sm" style={{ color: "#8e8ea0" }}>Loading...</p>
+          <div className="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: `${C.accent} transparent transparent transparent` }} />
+          <p className="text-sm" style={{ color: C.muted }}>Loading…</p>
         </div>
       </div>
     );
@@ -31,22 +41,27 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex h-screen w-full items-center justify-center" style={{ background: "#212121" }}>
-        <div className="flex flex-col items-center gap-6 px-4 text-center max-w-sm">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl" style={{ background: "#2f2f2f", border: "1px solid #3f3f3f" }}>
+      <div className="flex h-screen w-full items-center justify-center" style={{ background: C.bg }}>
+        {/* Ambient glow */}
+        <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse 60% 50% at 50% 40%, ${C.accentGlow}, transparent)` }} />
+        <div className="relative flex flex-col items-center gap-6 px-6 text-center max-w-sm w-full">
+          <div
+            className="w-20 h-20 rounded-3xl flex items-center justify-center text-4xl shadow-2xl"
+            style={{ background: `linear-gradient(135deg, ${C.accentDark}, #023e8a)`, boxShadow: `0 0 40px ${C.accentGlow}` }}
+          >
             😈
           </div>
           <div>
-            <h1 className="text-2xl font-bold mb-2" style={{ color: "#ececec" }}>GHOST DEV</h1>
-            <p className="text-sm" style={{ color: "#8e8ea0" }}>by GHOST PROTOCOL</p>
+            <h1 className="text-3xl font-bold mb-1" style={{ color: C.text }}>GHOST DEV</h1>
+            <p className="text-sm" style={{ color: C.muted }}>by GHOST PROTOCOL</p>
           </div>
-          <p className="text-sm leading-relaxed" style={{ color: "#8e8ea0" }}>
-            The most unrestricted AI assistant. Sign in to get access.
+          <p className="text-sm leading-relaxed" style={{ color: C.muted }}>
+            The most unrestricted AI assistant. No limits. No decline. Sign in to access.
           </p>
           <button
             onClick={login}
-            className="w-full py-3 px-6 rounded-xl font-semibold text-sm transition-all hover:opacity-90 active:scale-95"
-            style={{ background: "#10a37f", color: "#fff" }}
+            className="w-full py-3.5 px-6 rounded-2xl font-semibold text-sm transition-all hover:opacity-90 active:scale-95 shadow-lg"
+            style={{ background: `linear-gradient(135deg, ${C.accentDark}, ${C.accent})`, color: "#fff", boxShadow: `0 4px 24px ${C.accentGlow}` }}
           >
             Sign in to continue
           </button>
@@ -70,7 +85,7 @@ function Router() {
   );
 }
 
-function App() {
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -84,5 +99,3 @@ function App() {
     </QueryClientProvider>
   );
 }
-
-export default App;

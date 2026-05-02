@@ -9,6 +9,7 @@ type Message = {
   createdAt: string;
   attachmentUrl?: string | null;
   attachmentType?: string | null;
+  searching?: boolean;
 };
 
 type AttachedFile = {
@@ -20,6 +21,7 @@ type AttachedFile = {
 export function useChatStream(conversationId?: number) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
   const queryClient = useQueryClient();
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -44,6 +46,7 @@ export function useChatStream(conversationId?: number) {
       ]);
 
       setIsStreaming(true);
+      setIsSearching(false);
       abortControllerRef.current = new AbortController();
 
       try {
@@ -81,11 +84,22 @@ export function useChatStream(conversationId?: number) {
                 if (data === "[DONE]") { done = true; break; }
                 try {
                   const parsed = JSON.parse(data);
-                  if (parsed.content) {
+                  if (parsed.searching) {
+                    setIsSearching(true);
                     setMessages((prev) =>
                       prev.map((msg) =>
                         msg.id === assistantMessageId
-                          ? { ...msg, content: msg.content + parsed.content }
+                          ? { ...msg, searching: true }
+                          : msg
+                      )
+                    );
+                  }
+                  if (parsed.content) {
+                    setIsSearching(false);
+                    setMessages((prev) =>
+                      prev.map((msg) =>
+                        msg.id === assistantMessageId
+                          ? { ...msg, content: msg.content + parsed.content, searching: false }
                           : msg
                       )
                     );
@@ -104,6 +118,7 @@ export function useChatStream(conversationId?: number) {
         }
       } finally {
         setIsStreaming(false);
+        setIsSearching(false);
         abortControllerRef.current = null;
         queryClient.invalidateQueries({ queryKey: getGetConversationQueryKey(conversationId) });
         queryClient.invalidateQueries({ queryKey: getListConversationsQueryKey() });
@@ -116,5 +131,5 @@ export function useChatStream(conversationId?: number) {
     abortControllerRef.current?.abort();
   }, []);
 
-  return { messages, setMessages, sendMessage, isStreaming, stopStreaming };
+  return { messages, setMessages, sendMessage, isStreaming, isSearching, stopStreaming };
 }
