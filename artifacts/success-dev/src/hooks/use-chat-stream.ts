@@ -7,6 +7,14 @@ type Message = {
   role: "user" | "assistant" | "system";
   content: string;
   createdAt: string;
+  attachmentUrl?: string | null;
+  attachmentType?: string | null;
+};
+
+type AttachedFile = {
+  url: string;
+  type: string;
+  name: string;
 };
 
 export function useChatStream(conversationId?: number) {
@@ -16,7 +24,7 @@ export function useChatStream(conversationId?: number) {
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const sendMessage = useCallback(
-    async (content: string, model?: string) => {
+    async (content: string, model?: string, attachment?: AttachedFile) => {
       if (!conversationId) return;
 
       const newMessage: Message = {
@@ -24,35 +32,36 @@ export function useChatStream(conversationId?: number) {
         role: "user",
         content,
         createdAt: new Date().toISOString(),
+        attachmentUrl: attachment?.url ?? null,
+        attachmentType: attachment?.type ?? null,
       };
 
       const assistantMessageId = `temp-ast-${Date.now()}`;
       setMessages((prev) => [
         ...prev,
         newMessage,
-        {
-          id: assistantMessageId,
-          role: "assistant",
-          content: "",
-          createdAt: new Date().toISOString(),
-        },
+        { id: assistantMessageId, role: "assistant", content: "", createdAt: new Date().toISOString() },
       ]);
 
       setIsStreaming(true);
-
       abortControllerRef.current = new AbortController();
 
       try {
+        const body: Record<string, unknown> = { content, model };
+        if (attachment) {
+          body.attachmentUrl = attachment.url;
+          body.attachmentType = attachment.type;
+        }
+
         const response = await fetch(`/api/conversations/${conversationId}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content, model }),
+          body: JSON.stringify(body),
           signal: abortControllerRef.current.signal,
+          credentials: "include",
         });
 
-        if (!response.ok) {
-          throw new Error("Failed to send message");
-        }
+        if (!response.ok) throw new Error("Failed to send message");
 
         const reader = response.body?.getReader();
         const decoder = new TextDecoder();
@@ -69,11 +78,7 @@ export function useChatStream(conversationId?: number) {
             for (const line of lines) {
               if (line.startsWith("data: ")) {
                 const data = line.slice(6);
-                if (data === "[DONE]") {
-                  done = true;
-                  break;
-                }
-                
+                if (data === "[DONE]") { done = true; break; }
                 try {
                   const parsed = JSON.parse(data);
                   if (parsed.content) {
@@ -85,18 +90,16 @@ export function useChatStream(conversationId?: number) {
                       )
                     );
                   }
-                  if (parsed.done) {
-                    done = true;
-                  }
-                } catch (e) {
-                  // Ignore parsing errors for incomplete chunks
+                  if (parsed.done) done = true;
+                } catch {
+                  // ignore incomplete JSON chunks
                 }
               }
             }
           }
         }
-      } catch (error: any) {
-        if (error.name !== "AbortError") {
+      } catch (error: unknown) {
+        if (error instanceof Error && error.name !== "AbortError") {
           console.error("Chat stream error:", error);
         }
       } finally {
@@ -110,16 +113,8 @@ export function useChatStream(conversationId?: number) {
   );
 
   const stopStreaming = useCallback(() => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
+    abortControllerRef.current?.abort();
   }, []);
 
-  return {
-    messages,
-    setMessages,
-    sendMessage,
-    isStreaming,
-    stopStreaming,
-  };
+  return { messages, setMessages, sendMessage, isStreaming, stopStreaming };
 }

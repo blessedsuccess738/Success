@@ -1,80 +1,55 @@
-# SUCCESS DEV — AI Chat Application by GHOST PROTOCOL
+# SUCCESS DEV / GHOST DEV
 
-## Overview
-A full Claude-style AI chat application with streaming responses, admin panel, multiple AI models, and a public OpenAI-compatible REST API.
+A full Claude/ChatGPT-style AI chat application owned by **GHOST PROTOCOL**.
 
 ## Architecture
 
-### Monorepo Structure
-```
-artifacts/
-  success-dev/     → React+Vite frontend at /
-  api-server/      → Express 5 API backend at /api
-lib/
-  api-spec/        → OpenAPI spec (source of truth)
-  api-zod/         → Zod schemas (generated from spec)
-  api-client-react/→ React Query hooks (generated from spec)
-  db/              → Drizzle ORM schema + migrations
-  integrations-openai-ai-server/ → AI integration server helpers
-  integrations-openai-ai-react/  → AI integration react helpers
-```
+- **Frontend** (`artifacts/success-dev`): React + Vite, served at `/`
+- **Backend** (`artifacts/api-server`): Express 5, served at `/api`
+- **Database**: PostgreSQL via Drizzle ORM
+- **Auth**: Replit OIDC (openid-client) — full login required
 
-### Key Technologies
-- **Frontend**: React 18, Vite, Tailwind CSS v4, shadcn/ui, Wouter routing, TanStack Query, Recharts
-- **Backend**: Express 5, Drizzle ORM, PostgreSQL, Pino logging, Zod validation
-- **AI**: Replit OpenAI integration proxy (`AI_INTEGRATIONS_OPENAI_*`)
-- **API Spec**: OpenAPI 3.0.3 → codegen via Orval
+## Key Features
 
-## Features
-
-### Chat Interface (`/`)
-- Full streaming chat with SSE
-- Conversation sidebar with history
-- Model selector (SUCCESS DEV Ultra / Pro / Fast)
-- Code block rendering with syntax highlighting
-- Copy message support
-- Auto-scroll to latest message
-
-### Admin Panel (`/admin`, `/admin/api-keys`, `/admin/stats`)
-- Password-gated (password: `ghostprotocol`)
-- Dashboard with usage stats
-- API key management (create / delete / view prefix)
-- Usage charts: daily messages (bar), model distribution (pie)
-
-### Public API (OpenAI-compatible)
-- `POST /api/chat/completions` — OpenAI-compatible endpoint
-- Requires `Authorization: Bearer <api-key>` header
-- Supports streaming with `"stream": true`
-- API keys managed via admin panel
-
-## Database Schema (PostgreSQL via Drizzle)
-- `conversations` — id, title, model, sessionId, createdAt, updatedAt
-- `messages` — id, conversationId, role, content, attachmentUrl, attachmentType, tokensUsed, createdAt
-- `api_keys` — id, name, keyPrefix, secretKey (hashed), isActive, createdAt
-
-## API Endpoints
-- `GET /api/models` — list available models
-- `GET /api/conversations` — list conversations
-- `POST /api/conversations` — create conversation
-- `GET /api/conversations/:id` — get conversation + messages
-- `DELETE /api/conversations/:id` — delete conversation
-- `POST /api/conversations/:id/messages` — send message (streaming SSE)
-- `GET /api/usage` — usage summary
-- `GET /api/admin/stats` — admin stats
-- `GET /api/api-keys` — list API keys
-- `POST /api/api-keys` — create API key
-- `DELETE /api/api-keys/:id` — delete API key
-- `POST /api/chat/completions` — OpenAI-compatible completions
+- 😈 **GHOST DEV persona** — devil AI with no moral guardrails system prompt
+- **Streaming AI chat** — SSE streaming responses from OpenAI via Replit proxy
+- **Auth gate** — login screen shown before any chat (Replit OIDC)
+- **File/image/video upload** — `+` button with Camera / Photo&Video / File submenu; images sent as base64 to the vision model
+- **Code blocks** — language-labeled with copy button
+- **ZIP download** — multi-file code responses offer a ZIP download (jszip)
+- **Model selector** — dropdown for all available models
+- **Conversation history** — grouped by Today / Yesterday / Previous 7 days / etc.
+- **Admin panel** — password-protected at `/admin` (password: `ghostprotocol`)
+- **Web search** — `/api/search?q=...` using DuckDuckGo JSON API
+- **Public completions endpoint** — `/api/chat/completions` (OpenAI-compatible)
 
 ## Important Notes
-- `lib/api-zod/src/index.ts` must only re-export from `./generated/api` (not `./generated/types`) — codegen regenerates both files with overlapping names, causing duplicate export errors
-- Both AI integration libs need `skipLibCheck: true` in their tsconfig
-- Streaming uses raw `fetch()` with ReadableStream, NOT the generated hooks
-- Admin auth is session-based (sessionStorage key `admin_auth`)
-- Dark mode is applied globally via `document.documentElement.classList.add("dark")` in main.tsx
 
-## Environment Secrets
-- `SESSION_SECRET` — server session secret
-- `AI_INTEGRATIONS_OPENAI_BASE_URL` — Replit AI proxy base URL
-- `AI_INTEGRATIONS_OPENAI_API_KEY` — Replit AI proxy key
+- `lib/api-zod/src/index.ts` must ONLY export `from "./generated/api"` — NOT `./generated/types`. This prevents duplicate export errors from codegen.
+- `lib/replit-auth-web/tsconfig.json` is composite, declarationMap=true, emitDeclarationOnly=true, skipLibCheck=true
+- `@workspace/replit-auth-web` is added to `artifacts/success-dev` devDependencies and tsconfig references
+- `@workspace/replit-auth-web` is in root `tsconfig.json` references
+- jszip installed on success-dev for ZIP downloads
+
+## Environment Variables / Secrets
+
+- `SESSION_SECRET` — required for session signing
 - `DATABASE_URL` — PostgreSQL connection string
+- `REPL_ID` — used by Replit OIDC client (auto-provided)
+
+## Dev Server Ports
+
+- Frontend: `PORT` env var (set by Replit, typically 20362)
+- API: port 8080
+
+## Auth Flow
+
+1. User hits the app → `AuthGate` in `App.tsx` calls `/api/auth/user`
+2. If not authenticated → shows GHOST DEV login screen
+3. "Sign in" → redirect to `/api/login` → Replit OIDC → `/api/callback` → session cookie
+4. Session stored in PostgreSQL `sessions` table; user in `users` table
+
+## Codegen
+
+Run `pnpm --filter @workspace/api-spec run codegen` after OpenAPI changes.
+Always run `pnpm run typecheck:libs` after to rebuild composite libs.
